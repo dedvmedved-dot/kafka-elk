@@ -1,0 +1,32 @@
+input {
+  kafka {
+    bootstrap_servers => "192.168.122.81:9092,192.168.122.82:9092,192.168.122.83:9092"
+    topics => ["nginx", "wordpress"]
+    group_id => "logstash-consumer"
+    codec => json
+  }
+}
+
+filter {
+  if [kafka][topic] == "nginx" {
+    mutate { add_tag => ["nginx"] }
+  }
+  if [kafka][topic] == "wordpress" {
+    mutate { add_tag => ["wordpress"] }
+  }
+}
+
+output {
+  if "nginx" in [tags] {
+    elasticsearch {
+      hosts => ["192.168.122.71:9200", "192.168.122.72:9200", "192.168.122.73:9200"]
+      index => "nginx-logs-%{+YYYY.MM.dd}"
+    }
+  }
+  if "wordpress" in [tags] {
+    elasticsearch {
+      hosts => ["192.168.122.71:9200", "192.168.122.72:9200", "192.168.122.73:9200"]
+      index => "wordpress-logs-%{+YYYY.MM.dd}"
+    }
+  }
+}

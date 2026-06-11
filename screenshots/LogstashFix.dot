@@ -1,0 +1,15 @@
+digraph LogstashFix {
+    label="Проблема: фильтр [kafka][topic] и её решение";
+    labelloc=t;
+    fontsize=18;
+    fontname="Arial";
+    rankdir=TB;
+    splines=ortho;
+    nodesep=0.7;
+    ranksep=0.5;
+    node [shape=box, style=rounded, fontname="Arial", fontsize=10];
+    problem [label="Проблема:\nОдин Kafka input\nс topics: [nginx, wordpress]\nфильтр: if [kafka][topic] == 'nginx'\nне работал — все логи\nпопадали в other-logs", fillcolor="#FFCDD2", style=filled];
+    solution [label="Решение:\nДва ОТДЕЛЬНЫХ Kafka input:\ninput1: topics: [nginx] type=>nginx\ninput2: topics: [wordpress] type=>wordpress\nфильтр: if [type] == 'nginx'\nработает идеально!", fillcolor="#C8E6C9", style=filled];
+    result [label="Результат:\nnginx-logs-* (2 docs)\nwordpress-logs-* (1 doc)", shape=oval, fillcolor="#A5D6A7", style=filled, penwidth=2];
+    problem -> solution -> result;
+}

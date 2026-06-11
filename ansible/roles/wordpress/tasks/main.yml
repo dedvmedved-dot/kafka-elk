@@ -1,0 +1,61 @@
+---
+- name: Установка Apache + PHP + MySQL клиент
+  apt:
+    name:
+      - apache2
+      - php
+      - php-mysql
+      - php-curl
+      - php-gd
+      - php-mbstring
+      - php-xml
+      - php-zip
+      - mysql-client
+      - wget
+      - unzip
+    state: present
+    update_cache: yes
+
+- name: Скачивание WordPress
+  get_url:
+    url: https://wordpress.org/latest.zip
+    dest: /tmp/wordpress.zip
+
+- name: Распаковка WordPress
+  unarchive:
+    src: /tmp/wordpress.zip
+    dest: /var/www/html/
+    remote_src: yes
+    creates: /var/www/html/wordpress
+
+- name: Права на WordPress
+  file:
+    path: /var/www/html/wordpress
+    owner: www-data
+    group: www-data
+    recurse: yes
+
+- name: Настройка Apache для WordPress
+  copy:
+    dest: /etc/apache2/sites-available/wordpress.conf
+    content: |
+      <VirtualHost *:80>
+          DocumentRoot /var/www/html/wordpress
+          ServerName wp.local
+          <Directory /var/www/html/wordpress>
+              AllowOverride All
+          </Directory>
+          ErrorLog /var/log/apache2/wordpress-error.log
+          CustomLog /var/log/apache2/wordpress-access.log combined
+      </VirtualHost>
+
+- name: Включение сайта WordPress
+  shell: a2ensite wordpress && a2dissite 000-default && a2enmod rewrite
+  args:
+    creates: /etc/apache2/sites-enabled/wordpress.conf
+
+- name: Перезапуск Apache
+  systemd:
+    name: apache2
+    state: restarted
+    enabled: yes

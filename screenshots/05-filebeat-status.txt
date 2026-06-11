@@ -1,0 +1,11 @@
+sk@skhome01:~/kafka-elk$ for ip in 107 90; do ssh ubuntu@192.168.122.$ip systemctl status filebeat --no-pager | head -4; done
+=== 192.168.122.107 ===
+● filebeat.service - Filebeat sends log files to Logstash or directly to Elasticsearch.
+     Loaded: loaded (/lib/systemd/system/filebeat.service; disabled; vendor preset: enabled)
+     Active: active (running) since Thu 2026-06-11 06:59:49 UTC; 2h 13min ago
+       Docs: https://www.elastic.co/beats/filebeat
+=== 192.168.122.90 ===
+● filebeat.service - Filebeat sends log files to Logstash or directly to Elasticsearch.
+     Loaded: loaded (/lib/systemd/system/filebeat.service; disabled; vendor preset: enabled)
+     Active: active (running) since Thu 2026-06-11 07:29:53 UTC; 1h 43min ago
+       Docs: https://www.elastic.co/beats/filebeat

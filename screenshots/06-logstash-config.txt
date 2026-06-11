@@ -1,0 +1,31 @@
+sk@skhome01:~/kafka-elk$ ssh ubuntu@192.168.122.85 cat /etc/logstash/conf.d/kafka-to-es.conf
+input {
+  kafka {
+    bootstrap_servers => "192.168.122.81:9092,192.168.122.82:9092,192.168.122.83:9092"
+    topics => ["nginx"]
+    group_id => "logstash-nginx"
+    codec => json
+    type => "nginx"
+  }
+  kafka {
+    bootstrap_servers => "192.168.122.81:9092,192.168.122.82:9092,192.168.122.83:9092"
+    topics => ["wordpress"]
+    group_id => "logstash-wordpress"
+    codec => json
+    type => "wordpress"
+  }
+}
+
+output {
+  if [type] == "nginx" {
+    elasticsearch {
+      hosts => ["192.168.122.103:9200", "192.168.122.188:9200", "192.168.122.109:9200"]
+      index => "nginx-logs-%{+YYYY.MM.dd}"
+    }
+  } else if [type] == "wordpress" {
+    elasticsearch {
+      hosts => ["192.168.122.103:9200", "192.168.122.188:9200", "192.168.122.109:9200"]
+      index => "wordpress-logs-%{+YYYY.MM.dd}"
+    }
+  }
+}

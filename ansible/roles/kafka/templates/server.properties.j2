@@ -1,0 +1,11 @@
+broker.id={{ 1 if inventory_hostname == 'kafka-node1' else 2 if inventory_hostname == 'kafka-node2' else 3 }}
+listeners=PLAINTEXT://0.0.0.0:9092
+advertised.listeners=PLAINTEXT://{{ ansible_host }}:9092
+log.dirs=/var/lib/kafka/data
+zookeeper.connect=192.168.122.81:2181,192.168.122.82:2181,192.168.122.83:2181
+zookeeper.connection.timeout.ms=18000
+num.partitions=2
+default.replication.factor=2
+offsets.topic.replication.factor=2
+transaction.state.log.replication.factor=2
+transaction.state.log.min.isr=1

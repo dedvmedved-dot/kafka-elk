@@ -1,0 +1,91 @@
+---
+- name: Установка Java
+  apt:
+    name: openjdk-17-jre-headless
+    state: present
+    update_cache: yes
+
+- name: Копирование Kafka архива
+  copy:
+    src: ../../kafka_2.13-3.6.0.tgz
+    dest: /tmp/kafka.tgz
+
+- name: Распаковка Kafka
+  unarchive:
+    src: /tmp/kafka.tgz
+    dest: /opt/
+    remote_src: yes
+    creates: /opt/kafka_2.13-3.6.0
+
+- name: Создание data директорий
+  file:
+    path: /var/lib/kafka/data
+    state: directory
+    owner: ubuntu
+    group: ubuntu
+
+- name: Настройка Kafka server.properties
+  template:
+    src: server.properties.j2
+    dest: /opt/kafka_2.13-3.6.0/config/server.properties
+
+- name: Настройка Zookeeper
+  template:
+    src: zookeeper.properties.j2
+    dest: /opt/kafka_2.13-3.6.0/config/zookeeper.properties
+
+- name: Создание myid для Zookeeper
+  copy:
+    dest: /var/lib/kafka/data/myid
+    content: "{{ 1 if inventory_hostname == 'kafka-node1' else 2 if inventory_hostname == 'kafka-node2' else 3 }}"
+    owner: ubuntu
+    group: ubuntu
+
+- name: Создание systemd unit для Zookeeper
+  copy:
+    dest: /etc/systemd/system/zookeeper.service
+    content: |
+      [Unit]
+      Description=Apache Zookeeper
+      After=network.target
+      [Service]
+      User=ubuntu
+      ExecStart=/opt/kafka_2.13-3.6.0/bin/zookeeper-server-start.sh /opt/kafka_2.13-3.6.0/config/zookeeper.properties
+      ExecStop=/opt/kafka_2.13-3.6.0/bin/zookeeper-server-stop.sh
+      Restart=always
+      [Install]
+      WantedBy=multi-user.target
+
+- name: Создание systemd unit для Kafka
+  copy:
+    dest: /etc/systemd/system/kafka.service
+    content: |
+      [Unit]
+      Description=Apache Kafka
+      After=zookeeper.service
+      [Service]
+      User=ubuntu
+      ExecStart=/opt/kafka_2.13-3.6.0/bin/kafka-server-start.sh /opt/kafka_2.13-3.6.0/config/server.properties
+      ExecStop=/opt/kafka_2.13-3.6.0/bin/kafka-server-stop.sh
+      Restart=always
+      [Install]
+      WantedBy=multi-user.target
+
+- name: Запуск Zookeeper
+  systemd:
+    name: zookeeper
+    state: started
+    enabled: yes
+    daemon_reload: yes
+
+- name: Ожидание Zookeeper
+  wait_for:
+    port: 2181
+    timeout: 60
+
+- name: Запуск Kafka
+  systemd:
+    name: kafka
+    state: started
+    enabled: yes
+    daemon_reload: yes

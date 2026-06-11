@@ -1,0 +1,33 @@
+digraph KafkaTopics {
+    label="Топики Kafka: nginx и wordpress";
+    labelloc=t;
+    fontsize=20;
+    fontname="Arial";
+    rankdir=TB;
+    splines=ortho;
+    nodesep=0.8;
+    ranksep=0.6;
+    node [shape=box, style=rounded, fontname="Arial", fontsize=10];
+    subgraph cluster_nginx {
+        label="Топик: nginx (2 partitions, 2 replicas)";
+        style=filled; fillcolor="#FCE8E6"; fontsize=13;
+        np0 [label="Partition 0\nLeader: kafka-node1\nReplicas: 1,3", fillcolor="#FFCDD2", style=filled];
+        np1 [label="Partition 1\nLeader: kafka-node2\nReplicas: 2,1", fillcolor="#FFCDD2", style=filled];
+    }
+    subgraph cluster_wordpress {
+        label="Топик: wordpress (2 partitions, 2 replicas)";
+        style=filled; fillcolor="#E6F4EA"; fontsize=13;
+        wp0 [label="Partition 0\nLeader: kafka-node1\nReplicas: 1,2", fillcolor="#A5D6A7", style=filled];
+        wp1 [label="Partition 1\nLeader: kafka-node3\nReplicas: 3,2", fillcolor="#A5D6A7", style=filled];
+    }
+    producers [label="Filebeat\n(producers)", shape=oval, fillcolor="#E8F0FE", style=filled];
+    consumers [label="Logstash\n(consumer)", shape=oval, fillcolor="#E8F0FE", style=filled];
+    producers -> np0;
+    producers -> np1;
+    producers -> wp0;
+    producers -> wp1;
+    np0 -> consumers;
+    np1 -> consumers;
+    wp0 -> consumers;
+    wp1 -> consumers;
+}

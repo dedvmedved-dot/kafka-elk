@@ -1,0 +1,40 @@
+digraph TechStack {
+    label="Технологический стек Kafka + ELK";
+    labelloc=t;
+    fontsize=20;
+    fontname="Arial";
+    rankdir=TB;
+    splines=ortho;
+    nodesep=0.8;
+    ranksep=0.6;
+    node [shape=box, style=rounded, fontname="Arial", fontsize=11];
+    subgraph cluster_iaac {
+        label="Infrastructure as Code";
+        style=filled; fillcolor="#E0E0E0"; fontsize=13;
+        tf [label="Terraform\nСоздание 5 ВМ", fillcolor="#BDBDBD", style=filled];
+        ansible [label="Ansible\nРоли: kafka, logstash,\nfilebeat, wordpress", fillcolor="#BDBDBD", style=filled];
+    }
+    subgraph cluster_kafka {
+        label="Kafka Cluster (3 nodes)";
+        style=filled; fillcolor="#FCE8E6"; fontsize=13;
+        kafka [label="Apache Kafka 3.6\nРаспределённый\nброкер сообщений\nТопики: nginx, wordpress\n2 partitions, 2 replicas", fillcolor="#FFCDD2", style=filled];
+        zk [label="Zookeeper 3.6\nКоординация\nкластера Kafka\n3 ноды", fillcolor="#FFCDD2", style=filled];
+    }
+    subgraph cluster_elk {
+        label="ELK Stack";
+        style=filled; fillcolor="#E6F4EA"; fontsize=13;
+        es [label="Elasticsearch 8.12\n3 ноды\nХранение и поиск\nлогов", fillcolor="#A5D6A7", style=filled];
+        logstash [label="Logstash 8.12\nKafka → ES\nФильтрация\nДва индекса", fillcolor="#A5D6A7", style=filled];
+        kibana [label="Kibana 8.12\nВизуализация\nData Views", fillcolor="#A5D6A7", style=filled];
+        filebeat [label="Filebeat 8.12\nСбор логов\n→ Kafka", fillcolor="#A5D6A7", style=filled];
+    }
+    tf -> kafka [style=dotted];
+    ansible -> kafka [style=dashed];
+    ansible -> logstash [style=dashed];
+    ansible -> filebeat [style=dashed];
+    filebeat -> kafka [label="логи", color="#EA4335", penwidth=2];
+    kafka -> logstash [label="чтение", color="#FB8C00", penwidth=2];
+    logstash -> es [label="запись", color="#34A853", penwidth=2];
+    es -> kibana [label="API", color="#4285F4", penwidth=2];
+    zk -> kafka [label="координация", color="#EA4335"];
+}

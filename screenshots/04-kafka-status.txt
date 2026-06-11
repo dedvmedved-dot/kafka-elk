@@ -1,0 +1,16 @@
+sk@skhome01:~/kafka-elk$ for ip in 81 82 83; do ssh ubuntu@192.168.122.$ip systemctl status kafka --no-pager | head -4; done
+=== 192.168.122.81 ===
+● kafka.service - Apache Kafka
+     Loaded: loaded (/etc/systemd/system/kafka.service; enabled; vendor preset: enabled)
+     Active: active (running) since Thu 2026-06-11 06:54:00 UTC; 2h 19min ago
+   Main PID: 21714 (java)
+=== 192.168.122.82 ===
+● kafka.service - Apache Kafka
+     Loaded: loaded (/etc/systemd/system/kafka.service; enabled; vendor preset: enabled)
+     Active: active (running) since Thu 2026-06-11 06:54:01 UTC; 2h 19min ago
+   Main PID: 19631 (java)
+=== 192.168.122.83 ===
+● kafka.service - Apache Kafka
+     Loaded: loaded (/etc/systemd/system/kafka.service; enabled; vendor preset: enabled)
+     Active: active (running) since Thu 2026-06-11 06:54:02 UTC; 2h 19min ago
+   Main PID: 19619 (java)

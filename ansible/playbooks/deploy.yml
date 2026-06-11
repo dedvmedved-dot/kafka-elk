@@ -1,0 +1,15 @@
+---
+- hosts: kafka
+  become: yes
+  roles:
+    - roles/kafka
+
+- hosts: logstash
+  become: yes
+  roles:
+    - roles/logstash
+
+- hosts: wordpress
+  become: yes
+  roles:
+    - roles/wordpress

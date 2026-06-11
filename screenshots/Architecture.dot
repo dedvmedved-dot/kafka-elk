@@ -1,0 +1,50 @@
+digraph Architecture {
+    label="Архитектура Kafka + ELK Cluster";
+    labelloc=t;
+    fontsize=20;
+    fontname="Arial";
+    rankdir=TB;
+    splines=ortho;
+    nodesep=0.8;
+    ranksep=0.7;
+    node [shape=box, style=rounded, fontname="Arial", fontsize=10];
+    subgraph cluster_sources {
+        label="Источники логов";
+        style=filled; fillcolor="#FCE8E6"; fontsize=13;
+        nginx1 [label="nginx-1\nFilebeat\n→ nginx topic", fillcolor="#FFCDD2", style=filled];
+        nginx2 [label="nginx-2\nFilebeat\n→ nginx topic", fillcolor="#FFCDD2", style=filled];
+        wp [label="wp-server\nFilebeat\n→ wordpress topic", fillcolor="#FFCDD2", style=filled];
+    }
+    subgraph cluster_kafka {
+        label="Kafka Cluster";
+        style=filled; fillcolor="#FFF3E0"; fontsize=13;
+        k1 [label="kafka-node1\n.122.81:9092", fillcolor="#FFE0B2", style=filled];
+        k2 [label="kafka-node2\n.122.82:9092", fillcolor="#FFE0B2", style=filled];
+        k3 [label="kafka-node3\n.122.83:9092", fillcolor="#FFE0B2", style=filled];
+        topics [label="Топики:\nnginx (P0→k1, P1→k2)\nwordpress (P0→k1, P1→k3)", shape=note, fillcolor="#FFF9C4", style=filled];
+    }
+    subgraph cluster_logstash {
+        label="Обработка";
+        style=filled; fillcolor="#E8F0FE"; fontsize=13;
+        ls [label="Logstash\n.122.85\nKafka → ES", fillcolor="#BBDEFB", style=filled];
+    }
+    subgraph cluster_es {
+        label="Elasticsearch Cluster";
+        style=filled; fillcolor="#E6F4EA"; fontsize=13;
+        es1 [label="es-node1\n.122.103", fillcolor="#A5D6A7", style=filled];
+        es2 [label="es-node2\n.122.188", fillcolor="#A5D6A7", style=filled];
+        es3 [label="es-node3\n.122.109", fillcolor="#A5D6A7", style=filled];
+    }
+    kibana [label="Kibana\n.122.176:5601\nВизуализация", fillcolor="#F3E5F5", style=filled];
+    nginx1 -> k1 [color="#EA4335"];
+    nginx2 -> k2 [color="#EA4335"];
+    wp -> k3 [color="#EA4335"];
+    k1 -> topics;
+    k1 -> ls [color="#FB8C00", penwidth=2];
+    k2 -> ls [color="#FB8C00", penwidth=2];
+    k3 -> ls [color="#FB8C00", penwidth=2];
+    ls -> es1 [color="#34A853", penwidth=2];
+    ls -> es2 [color="#34A853", penwidth=2];
+    ls -> es3 [color="#34A853", penwidth=2];
+    es1 -> kibana [color="#4285F4", penwidth=2];
+}

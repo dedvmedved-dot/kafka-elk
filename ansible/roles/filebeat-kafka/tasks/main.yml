@@ -1,0 +1,21 @@
+---
+- name: Установка Filebeat из deb
+  copy:
+    src: ../../filebeat-8.12.0-amd64.deb
+    dest: /tmp/filebeat.deb
+
+- name: Установка deb
+  apt:
+    deb: /tmp/filebeat.deb
+
+- name: Настройка Filebeat
+  template:
+    src: filebeat-kafka.yml.j2
+    dest: /etc/filebeat/filebeat.yml
+
+- name: Запуск Filebeat
+  systemd:
+    name: filebeat
+    state: started
+    enabled: yes
+    daemon_reload: yes

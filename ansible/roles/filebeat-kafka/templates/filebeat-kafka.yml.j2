@@ -1,0 +1,29 @@
+filebeat.inputs:
+- type: log
+  enabled: true
+  paths:
+    - /var/log/nginx/access.log
+    - /var/log/nginx/error.log
+  tags: ["nginx"]
+  fields:
+    app: nginx
+  fields_under_root: true
+
+- type: log
+  enabled: true
+  paths:
+    - /var/log/apache2/access.log
+    - /var/log/apache2/error.log
+  tags: ["wordpress"]
+  fields:
+    app: wordpress
+  fields_under_root: true
+
+output.kafka:
+  hosts: ["192.168.122.81:9092", "192.168.122.82:9092", "192.168.122.83:9092"]
+  topic: '%{[fields.app]}'
+  partition.round_robin:
+    reachable_only: false
+  required_acks: 1
+  compression: gzip
+  max_message_bytes: 1000000

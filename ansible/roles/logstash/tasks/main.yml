@@ -1,0 +1,26 @@
+---
+- name: Установка Java
+  apt:
+    name: openjdk-17-jre-headless
+    state: present
+    update_cache: yes
+
+- name: Установка Logstash из deb
+  copy:
+    src: ../../logstash-8.12.0-amd64.deb
+    dest: /tmp/logstash.deb
+
+- name: Установка deb
+  apt:
+    deb: /tmp/logstash.deb
+
+- name: Настройка Logstash
+  template:
+    src: logstash.conf.j2
+    dest: /etc/logstash/conf.d/kafka-to-es.conf
+
+- name: Запуск Logstash
+  systemd:
+    name: logstash
+    state: started
+    enabled: yes

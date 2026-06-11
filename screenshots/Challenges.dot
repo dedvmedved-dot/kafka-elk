@@ -1,0 +1,24 @@
+digraph Challenges {
+    label="Пройденные трудности";
+    labelloc=t;
+    fontsize=18;
+    fontname="Arial";
+    rankdir=TB;
+    splines=ortho;
+    nodesep=0.7;
+    ranksep=0.5;
+    node [shape=box, style=rounded, fontname="Arial", fontsize=10];
+    start [label="Начало", shape=oval, fillcolor="#E8F0FE", style=filled];
+    p1 [label="Kafka 3.6.1 — 404\nСсылка устарела", fillcolor="#FFCDD2", style=filled];
+    s1 [label="Скачали 3.6.0\nчерез браузер", fillcolor="#C8E6C9", style=filled];
+    p2 [label="Zookeeper не стартует\ninitLimit is not set", fillcolor="#FFCDD2", style=filled];
+    s2 [label="Добавили параметры\nв zookeeper.properties", fillcolor="#C8E6C9", style=filled];
+    p3 [label="ES ноды разъехались\nIP изменились", fillcolor="#FFCDD2", style=filled];
+    s3 [label="Обновили\ndiscovery.seed_hosts", fillcolor="#C8E6C9", style=filled];
+    p4 [label="Logstash фильтр\n[kafka][topic] не работает", fillcolor="#FFCDD2", style=filled];
+    s4 [label="Раздельные input\nс type: nginx/wordpress", fillcolor="#C8E6C9", style=filled];
+    p5 [label="Filebeat: no topic\ncould be selected", fillcolor="#FFCDD2", style=filled];
+    s5 [label="Указали topic явно\nвместо %{[fields.app]}", fillcolor="#C8E6C9", style=filled];
+    success [label="Всё работает!", shape=oval, fillcolor="#A5D6A7", style=filled, penwidth=2];
+    start -> p1 -> s1 -> p2 -> s2 -> p3 -> s3 -> p4 -> s4 -> p5 -> s5 -> success;
+}
